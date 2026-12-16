@@ -61,7 +61,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   const isPositiveTotal = totalProfitRM >= 0;
 
-  // Build conic-gradient string dynamically from allocations
   const gradientStops = React.useMemo(() => {
     let cursor = 0;
     const parts: string[] = [];
@@ -105,7 +104,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-medium tracking-[0.03em] text-on-surface-variant">
-                  Nilai Semasa Portfolio
+                  Current Portfolio Value
                 </p>
                 <h1 className="font-display text-[32px] leading-[40px] tracking-[-0.02em] font-bold text-on-surface tabular-nums mt-0.5">
                   {formatRM(totalCurrentValue)}
@@ -132,7 +131,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             <div className="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30">
               <div>
                 <p className="text-[11px] font-medium tracking-[0.03em] text-on-surface-variant">
-                  Modal Keseluruhan
+                  Total Capital
                 </p>
                 <p className="font-display text-lg font-semibold text-on-surface tabular-nums mt-0.5">
                   {formatRM(totalCapital)}
@@ -140,10 +139,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               </div>
               <div className="text-right">
                 <p className="text-[11px] font-medium tracking-[0.03em] text-on-surface-variant">
-                  Status Pasaran
+                  Market Status
                 </p>
                 <p className="text-sm font-semibold text-primary mt-0.5">
-                  Bursa Malaysia · Dibuka
+                  Bursa Malaysia · Open
                 </p>
               </div>
             </div>
@@ -166,10 +165,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             )}
             <p className="text-xs font-medium tracking-[0.02em] tabular-nums">
               {isCircuitBreakerTriggered
-                ? `Circuit Breaker: Aktif (Susut melepasi ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`
+                ? `Circuit Breaker: Triggered (Drawdown exceeded ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`
                 : isCircuitBreakerNear
-                ? `Circuit Breaker: Berjaga-jaga (Had Susut ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`
-                : `Circuit Breaker: Selamat (Had Susut ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`}
+                ? `Circuit Breaker: Caution (Drawdown Limit ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`
+                : `Circuit Breaker: Safe (Drawdown Limit ${settings.circuitBreakerPct}% / ${formatRMInteger(circuitBreakerFloor)})`}
             </p>
           </div>
         </section>
@@ -178,10 +177,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         <section className="lg:col-span-5 bg-surface-container rounded-xl p-4 sm:p-5 border border-outline-variant/40 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-on-surface">
-              Peruntukan Aset
+              Asset Allocation
             </h2>
             <span className="text-[11px] font-medium tracking-[0.03em] text-on-surface-variant tabular-nums">
-              {allocations.length} Kategori
+              {allocations.length} Categories
             </span>
           </div>
 
@@ -191,11 +190,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               <div
                 className="w-full h-full rounded-full transition-all duration-300"
                 style={{ background: gradientStops }}
-                aria-label="Carta pai peruntukan aset"
+                aria-label="Asset allocation donut chart"
               />
               <div className="absolute w-24 h-24 rounded-full bg-surface-container flex flex-col items-center justify-center text-center">
                 <span className="text-[11px] font-medium text-on-surface-variant">
-                  Modal
+                  Capital
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(totalCapital)}
@@ -233,17 +232,17 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h2 className="font-display text-lg font-semibold text-on-surface">
-            Pegangan &amp; Pantauan Cut-Loss
+            Holdings &amp; Cut-Loss Monitor
           </h2>
           <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
-            {holdings.length} Kaunter
+            {holdings.length} Stocks
           </span>
         </div>
 
         {holdings.length === 0 ? (
           <div className="bg-surface-container rounded-xl p-8 border border-outline-variant/40 text-center space-y-3">
             <p className="text-sm text-on-surface-variant">
-              Tiada pegangan saham direkodkan buat masa ini.
+              No stock holdings recorded yet.
             </p>
             <button
               type="button"
@@ -251,7 +250,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-container text-on-primary-container text-sm font-semibold hover:bg-primary transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Rekod Belian Pertama
+              Log First Buy
             </button>
           </div>
         ) : (
@@ -274,7 +273,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 cardBorder = 'border-primary/40';
               }
 
-              // Progress bar fill & color matching Stitch visual
               let barWidth = 70;
               let barColor = 'bg-primary-container';
               if (isProfitLock) {
@@ -309,32 +307,32 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         </span>
                       </div>
                       <p className="text-xs text-on-surface-variant tabular-nums mt-0.5">
-                        Beli: {formatRM(h.avgBuyPrice)} · Semasa:{' '}
+                        Buy: {formatRM(h.avgBuyPrice)} · Current:{' '}
                         <span className="text-on-surface font-medium">
                           {formatRM(h.currentPrice)}
                         </span>{' '}
-                        · {h.units.toLocaleString('en-MY')} unit
+                        · {h.units.toLocaleString('en-MY')} units
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
                       {isProfitLock ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold">
-                          KUNCI UNTUNG 50%
+                          LOCK 50% PROFIT
                         </span>
                       ) : isCutLossBreached ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-semibold">
                           <AlertTriangle className="w-3.5 h-3.5" />
-                          LAKSANA CUT-LOSS
+                          EXECUTE CUT-LOSS
                         </span>
                       ) : isCutLossWarning ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/60 text-error text-[11px] font-medium">
                           <AlertTriangle className="w-3.5 h-3.5" />
-                          AMARAN CUT-LOSS
+                          CUT-LOSS ALERT
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container/15 text-primary text-[11px] font-medium">
-                          PEGANG
+                          HOLD
                         </span>
                       )}
 
@@ -352,7 +350,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-medium">
                       <span className="text-on-surface-variant">
-                        Had Cut-Loss:{' '}
+                        Cut-Loss Limit:{' '}
                         <span
                           className={`tabular-nums ${
                             isCutLossBreached || isCutLossWarning
@@ -366,19 +364,19 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
                       {isProfitLock ? (
                         <span className="text-primary tabular-nums">
-                          Untung Terkunci (+{bufferPct.toFixed(1)}% penampan)
+                          Profit Locked (+{bufferPct.toFixed(1)}% buffer)
                         </span>
                       ) : isCutLossBreached ? (
                         <span className="text-error tabular-nums">
-                          Melepasi Had ({bufferPct.toFixed(1)}%)
+                          Limit Breached ({bufferPct.toFixed(1)}%)
                         </span>
                       ) : isCutLossWarning ? (
                         <span className="text-secondary tabular-nums">
-                          Hampir Had (-{bufferPct.toFixed(1)}% lagi)
+                          Near Limit (-{bufferPct.toFixed(1)}% left)
                         </span>
                       ) : (
                         <span className="text-primary tabular-nums">
-                          Jarak Selamat (+{bufferPct.toFixed(1)}%)
+                          Safe Buffer (+{bufferPct.toFixed(1)}%)
                         </span>
                       )}
                     </div>
@@ -396,7 +394,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     <div className="pt-2 border-t border-outline-variant/25 flex flex-wrap items-end gap-2">
                       <div className="flex-1 min-w-[110px]">
                         <label className="block text-[11px] text-on-surface-variant mb-1">
-                          Harga Semasa (RM)
+                          Current Price (RM)
                         </label>
                         <input
                           type="number"
@@ -428,14 +426,14 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-semibold hover:bg-primary transition-colors"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          Simpan
+                          Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
                           className="px-2.5 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant text-xs hover:text-on-surface transition-colors"
                         >
-                          Batal
+                          Cancel
                         </button>
                       </div>
                     </div>
@@ -447,7 +445,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface py-1 px-1.5 -ml-1.5 rounded-md hover:bg-surface-container-high transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" />
-                        <span>Semak / Ubah Harga</span>
+                        <span>Update Price</span>
                       </button>
 
                       <div className="flex items-center gap-2">
@@ -456,14 +454,14 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           onClick={() => onOpenTransaction(h.code, 'beli')}
                           className="px-2.5 py-1 rounded-md bg-primary-container/15 text-primary font-medium hover:bg-primary-container/25 transition-colors"
                         >
-                          + Beli
+                          + Buy
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenTransaction(h.code, 'jual')}
                           className="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant font-medium hover:text-on-surface transition-colors"
                         >
-                          Jual
+                          Sell
                         </button>
                       </div>
                     </div>
@@ -479,10 +477,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       <section className="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-base font-semibold text-on-surface">
-            Sejarah Transaksi Terkini
+            Recent Transactions
           </h2>
           <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
-            {transactions.length} Rekod
+            {transactions.length} Records
           </span>
         </div>
 
@@ -508,13 +506,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-on-surface truncate">
-                    {tx.type === 'beli' ? 'Beli' : 'Jual'} {tx.stockName}{' '}
+                    {tx.type === 'beli' ? 'Buy' : 'Sell'} {tx.stockName}{' '}
                     <span className="text-xs text-on-surface-variant tabular-nums">
                       ({tx.stockCode})
                     </span>
                   </p>
                   <p className="text-xs text-on-surface-variant tabular-nums">
-                    {tx.units.toLocaleString('en-MY')} unit @ {formatRM(tx.price)} ·{' '}
+                    {tx.units.toLocaleString('en-MY')} units @ {formatRM(tx.price)} ·{' '}
                     {formatDateShort(tx.timestamp)}
                   </p>
                 </div>

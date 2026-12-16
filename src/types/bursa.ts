@@ -1,8 +1,8 @@
 export type AssetCategory =
-  | 'Teras DC & Utiliti'
-  | 'Semikonduktor'
-  | 'Penampan Dividen & Tunai'
-  | 'Satelit Digital';
+  | 'Core DC & Utilities'
+  | 'Semiconductors'
+  | 'Dividend Buffer & Cash'
+  | 'Digital Satellites';
 
 export type NavTab = 'portfolio' | 'dca' | 'simulasi' | 'tetapan';
 

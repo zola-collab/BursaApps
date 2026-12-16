@@ -15,7 +15,7 @@ interface DcaScheduleViewProps {
 const MONTH_TABS: { key: DcaMonthKey; label: string; title: string }[] = [
   { key: 'jan', label: 'Jan 2027 (RM15k)', title: 'Jan 2027' },
   { key: 'feb', label: 'Feb 2027 (RM15k)', title: 'Feb 2027' },
-  { key: 'mac', label: 'Mac 2027 (RM15k)', title: 'Mac 2027' },
+  { key: 'mac', label: 'Mar 2027 (RM15k)', title: 'Mar 2027' },
 ];
 
 export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
@@ -39,18 +39,18 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
       <div className="flex items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-medium text-primary uppercase tracking-wider">
-            Perancang Pelaksanaan 3-Bulan
+            3-Month Execution Planner
           </span>
           <h1 className="font-display text-2xl font-bold text-on-surface mt-0.5">
-            Jadual DCA Q1 2027
+            Q1 2027 DCA Schedule
           </h1>
         </div>
         <div className="text-right shrink-0">
           <span className="text-[11px] font-medium text-on-surface-variant">
-            Status Suku Tahun
+            Quarter Status
           </span>
           <p className="text-sm font-semibold text-primary tabular-nums">
-            {dcaProgressPct}% Selesai
+            {dcaProgressPct}% Complete
           </p>
         </div>
       </div>
@@ -60,7 +60,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-on-surface-variant">
-              Pelaksanaan Modal Q1 2027
+              Q1 2027 Capital Deployment
             </span>
             <span className="text-[11px] font-medium bg-primary-container/15 text-primary px-2.5 py-0.5 rounded-full tabular-nums">
               {dcaProgressPct}%
@@ -71,7 +71,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
             <p className="font-display text-xl font-semibold text-on-surface tabular-nums">
               {formatRMInteger(dcaInvested)}{' '}
               <span className="text-sm font-normal text-on-surface-variant">
-                / {formatRMInteger(dcaTotalBudget)} Dilabur
+                / {formatRMInteger(dcaTotalBudget)} Invested
               </span>
             </p>
           </div>
@@ -93,7 +93,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
             </div>
             <div>
               <p className="text-[11px] font-medium text-on-surface-variant">
-                Rizab Tunai Kecemasan
+                Emergency Cash Reserve
               </p>
               <p className="text-sm font-semibold text-on-surface tabular-nums">
                 {formatRMInteger(emergencyReserve)}
@@ -101,13 +101,13 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
             </div>
           </div>
           <span className="text-[11px] font-medium text-secondary bg-secondary/10 px-2.5 py-1 rounded-full">
-            Dilindungi
+            Protected
           </span>
         </div>
       </section>
 
       {/* Month Selector Tabs */}
-      <section aria-label="Pemilih Bulan">
+      <section aria-label="Month selector">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
           {MONTH_TABS.map((tab) => {
             const isActive = activeMonth === tab.key;
@@ -132,10 +132,10 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
       {/* Monthly Summary Strip */}
       <div className="flex items-center justify-between px-1">
         <h2 className="font-display text-lg font-semibold text-on-surface">
-          Senarai Semak {activeTabMeta.title}
+          {activeTabMeta.title} Checklist
         </h2>
         <span className="text-xs font-medium text-on-surface-variant tabular-nums">
-          {checkedCount} / {monthItems.length} Saham
+          {checkedCount} / {monthItems.length} Stocks
         </span>
       </div>
 
@@ -152,7 +152,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
-                  aria-label={`Tandakan ${item.name}`}
+                  aria-label={`Mark ${item.name}`}
                   aria-pressed={item.checked}
                   onClick={() => onToggleItem(item.id)}
                   className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-all active:scale-90 ${
@@ -176,7 +176,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
                     )}
                   </div>
                   <p className="text-xs text-on-surface-variant mt-0.5 tabular-nums">
-                    Sasaran:{' '}
+                    Target:{' '}
                     <span className="text-on-surface font-medium">
                       {formatRMInteger(item.targetAmount)}
                     </span>
@@ -190,7 +190,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
                   onClick={() => onToggleItem(item.id)}
                   className="shrink-0 text-[11px] font-medium text-primary bg-primary-container/15 px-2.5 py-1.5 rounded-full hover:bg-primary-container/25 transition-colors"
                 >
-                  Dibeli
+                  Bought
                 </button>
               ) : item.actionStyle === 'button' ? (
                 <button
@@ -198,7 +198,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
                   onClick={() => onToggleItem(item.id)}
                   className="shrink-0 bg-primary-container text-on-primary-fixed text-xs font-medium px-3 py-2 rounded-lg hover:bg-primary transition-all active:scale-95 whitespace-nowrap"
                 >
-                  Tandakan Beli
+                  Mark Bought
                 </button>
               ) : (
                 <button
@@ -206,7 +206,7 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
                   onClick={() => onToggleItem(item.id)}
                   className="shrink-0 text-[11px] font-medium text-on-surface-variant bg-surface-container-high px-2.5 py-1.5 rounded-full hover:text-on-surface transition-colors"
                 >
-                  Menunggu
+                  Pending
                 </button>
               )}
             </div>

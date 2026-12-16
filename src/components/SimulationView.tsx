@@ -85,7 +85,10 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
         ? agrAll
         : sedAll;
 
-    const inspectIdx = hoveredYearIdx !== null && hoveredYearIdx <= years ? hoveredYearIdx : years;
+    const inspectIdx =
+      hoveredYearIdx !== null && hoveredYearIdx <= years
+        ? hoveredYearIdx
+        : years;
     const targetVal = activeSeries[inspectIdx];
     const totalInvested = principal + monthlyDca * 12 * inspectIdx;
     const pctGain =
@@ -114,15 +117,15 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
 
   const scenarioTitle =
     focusedScenario === 'konservatif'
-      ? 'Konservatif'
+      ? 'Conservative'
       : focusedScenario === 'agresif'
-      ? 'Agresif'
-      : 'Sederhana';
+      ? 'Aggressive'
+      : 'Moderate';
 
   const yearLabelText =
     computed.inspectIdx === 0
-      ? 'Permulaan (2026)'
-      : `Tahun ${computed.inspectIdx} (${2026 + computed.inspectIdx})`;
+      ? 'Start (2026)'
+      : `Year ${computed.inspectIdx} (${2026 + computed.inspectIdx})`;
 
   return (
     <div className="space-y-5">
@@ -130,14 +133,14 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
       <section className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-on-surface tracking-tight">
-            Simulasi 2027–2029
+            2027–2029 Simulation
           </h1>
           <p className="text-xs text-on-surface-variant mt-0.5">
-            Simulator Pertumbuhan &amp; Risiko Portfolio
+            Portfolio Growth &amp; Risk Simulator
           </p>
         </div>
         <div className="px-3 py-1.5 rounded-full bg-primary-container/15 text-primary text-xs font-medium tabular-nums shrink-0">
-          3 Senario
+          3 Scenarios
         </div>
       </section>
 
@@ -148,7 +151,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <span className="text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">
-                Unjuran Nilai Portfolio
+                Projected Portfolio Value
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <span className="font-display text-2xl font-bold text-primary tabular-nums">
@@ -161,7 +164,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
             </div>
             <div className="text-right">
               <span className="text-[11px] font-medium text-on-surface-variant block">
-                Sasaran {scenarioTitle}
+                {scenarioTitle} Target
               </span>
               <span className="text-xs font-medium text-on-surface tabular-nums">
                 {yearLabelText}
@@ -181,7 +184,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               }`}
             >
               <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
-              <span>Konservatif (20%)</span>
+              <span>Conservative (20%)</span>
             </button>
 
             <button
@@ -194,7 +197,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               }`}
             >
               <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
-              <span>Sederhana (35%)</span>
+              <span>Moderate (35%)</span>
             </button>
 
             <button
@@ -207,7 +210,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               }`}
             >
               <span className="w-2.5 h-2.5 rounded-full bg-tertiary" />
-              <span>Agresif (100%)</span>
+              <span>Aggressive (100%)</span>
             </button>
           </div>
 
@@ -218,7 +221,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               viewBox="0 0 360 190"
               preserveAspectRatio="none"
               role="img"
-              aria-label="Graf unjuran pertumbuhan portfolio 2027 hingga 2029"
+              aria-label="Projected portfolio growth chart from 2027 to 2029"
             >
               <defs>
                 <linearGradient
@@ -269,20 +272,20 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               {/* X-Axis Labels */}
               <g className="fill-on-surface-variant text-[10px] tabular-nums">
                 <text textAnchor="middle" x="48" y="178">
-                  Mula
+                  Start
                 </text>
                 <text textAnchor="middle" x="147" y="178">
-                  2027 (T1)
+                  2027 (Y1)
                 </text>
                 <text textAnchor="middle" x="246" y="178">
-                  2028 (T2)
+                  2028 (Y2)
                 </text>
                 <text textAnchor="middle" x="342" y="178">
-                  2029 (T3)
+                  2029 (Y3)
                 </text>
               </g>
 
-              {/* Area under Sederhana */}
+              {/* Area under Moderate */}
               <path d={computed.areaPath} fill="url(#emeraldAreaGrad)" />
 
               {/* Scenario Lines */}
@@ -373,25 +376,25 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold text-on-surface">
-                Parameter Simulasi
+                Simulation Parameters
               </h2>
               <button
                 type="button"
                 onClick={onReset}
                 className="text-xs font-medium text-primary hover:text-primary-fixed active:scale-95 transition-all"
               >
-                Set Semula
+                Reset
               </button>
             </div>
 
-            {/* Slider 1: Modal Permulaan */}
+            {/* Slider 1: Initial Capital */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
                 <label
                   htmlFor="slider-modal"
                   className="text-sm text-on-surface-variant"
                 >
-                  Modal Permulaan
+                  Initial Capital
                 </label>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMInteger(principal)}
@@ -413,14 +416,14 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
             </div>
 
-            {/* Slider 2: Suntikan Bulanan */}
+            {/* Slider 2: Monthly Contribution */}
             <div className="space-y-1.5 pt-1">
               <div className="flex justify-between items-center">
                 <label
                   htmlFor="slider-dca"
                   className="text-sm text-on-surface-variant"
                 >
-                  Suntikan Bulanan
+                  Monthly Contribution
                 </label>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMInteger(monthlyDca)}
@@ -440,21 +443,21 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               />
               <div className="flex justify-between text-[11px] text-on-surface-variant/70 tabular-nums">
                 <span>RM 0</span>
-                <span>RM 5,000/bln</span>
+                <span>RM 5,000/mo</span>
               </div>
             </div>
 
-            {/* Slider 3: Tempoh */}
+            {/* Slider 3: Duration */}
             <div className="space-y-1.5 pt-1">
               <div className="flex justify-between items-center">
                 <label
                   htmlFor="slider-tempoh"
                   className="text-sm text-on-surface-variant"
                 >
-                  Tempoh
+                  Duration
                 </label>
                 <span className="text-sm font-semibold text-primary tabular-nums">
-                  {years} Tahun ({2026 + years})
+                  {years} {years === 1 ? 'Year' : 'Years'} ({2026 + years})
                 </span>
               </div>
               <input
@@ -470,15 +473,15 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
                 className="w-full bursa-slider"
               />
               <div className="flex justify-between text-[11px] text-on-surface-variant/70 tabular-nums">
-                <span>1 Tahun</span>
-                <span>2 Tahun</span>
-                <span>3 Tahun</span>
+                <span>1 Year</span>
+                <span>2 Years</span>
+                <span>3 Years</span>
               </div>
             </div>
           </div>
 
           <div className="pt-3 border-t border-outline-variant/25 flex items-center justify-between text-xs text-on-surface-variant tabular-nums">
-            <span>Jumlah Modal Disuntik ({years} thn)</span>
+            <span>Total Capital Invested ({years} yr)</span>
             <span className="font-semibold text-on-surface">
               {formatRMInteger(principal + monthlyDca * 12 * years)}
             </span>
@@ -490,15 +493,15 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold text-on-surface">
-            Ringkasan Unjuran
+            Projection Summary
           </h2>
           <span className="text-[11px] font-medium text-on-surface-variant">
-            Nilai Terkumpul (RM)
+            Projected Value (RM)
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          {/* Konservatif Card */}
+          {/* Conservative Card */}
           <div
             onClick={() => setFocusedScenario('konservatif')}
             className={`cursor-pointer bg-surface-container rounded-xl p-4 border transition-colors ${
@@ -511,20 +514,20 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
                 <span className="text-sm font-semibold text-on-surface">
-                  Konservatif
+                  Conservative
                 </span>
                 <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-container-high text-secondary tabular-nums">
-                  20%/thn
+                  20%/yr
                 </span>
               </div>
               <span className="text-[11px] text-on-surface-variant">
-                Risiko Rendah
+                Low Risk
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-outline-variant/30">
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 1 (2027)
+                  Year 1 (2027)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.konAll[1])}
@@ -532,7 +535,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 2 (2028)
+                  Year 2 (2028)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.konAll[2])}
@@ -540,7 +543,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 3 (2029)
+                  Year 3 (2029)
                 </span>
                 <span className="text-sm font-semibold text-secondary tabular-nums">
                   {formatRMCompact(computed.konAll[3])}
@@ -549,7 +552,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
             </div>
           </div>
 
-          {/* Sederhana Card (Highlighted in Emerald) */}
+          {/* Moderate Card (Highlighted in Emerald) */}
           <div
             onClick={() => setFocusedScenario('sederhana')}
             className={`cursor-pointer bg-primary-container/15 rounded-xl p-4 border transition-colors ${
@@ -562,20 +565,20 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
                 <span className="text-sm font-semibold text-on-surface">
-                  Sederhana
+                  Moderate
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold tabular-nums">
-                  35%/thn
+                  35%/yr
                 </span>
               </div>
               <span className="text-[11px] text-primary font-semibold">
-                Disyorkan
+                Recommended
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-primary/25">
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 1 (2027)
+                  Year 1 (2027)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.sedAll[1])}
@@ -583,7 +586,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 2 (2028)
+                  Year 2 (2028)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.sedAll[2])}
@@ -591,7 +594,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 3 (2029)
+                  Year 3 (2029)
                 </span>
                 <span className="text-sm font-semibold text-primary tabular-nums">
                   {formatRMCompact(computed.sedAll[3])}
@@ -600,7 +603,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
             </div>
           </div>
 
-          {/* Agresif Card */}
+          {/* Aggressive Card */}
           <div
             onClick={() => setFocusedScenario('agresif')}
             className={`cursor-pointer bg-surface-container rounded-xl p-4 border transition-colors ${
@@ -613,20 +616,20 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-tertiary" />
                 <span className="text-sm font-semibold text-on-surface">
-                  Agresif
+                  Aggressive
                 </span>
                 <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary tabular-nums">
-                  100%/thn
+                  100%/yr
                 </span>
               </div>
               <span className="text-[11px] text-on-surface-variant">
-                Risiko Tinggi
+                High Risk
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-outline-variant/30">
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 1 (2027)
+                  Year 1 (2027)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.agrAll[1])}
@@ -634,7 +637,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div>
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 2 (2028)
+                  Year 2 (2028)
                 </span>
                 <span className="text-sm font-semibold text-on-surface tabular-nums">
                   {formatRMCompact(computed.agrAll[2])}
@@ -642,7 +645,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-on-surface-variant block">
-                  Tahun 3 (2029)
+                  Year 3 (2029)
                 </span>
                 <span className="text-sm font-semibold text-tertiary tabular-nums">
                   {formatRMCompact(computed.agrAll[3])}

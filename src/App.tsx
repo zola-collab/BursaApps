@@ -20,9 +20,9 @@ import { NotificationsSheet } from './components/NotificationsSheet';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof PieChart }[] = [
   { id: 'portfolio', label: 'Portfolio', icon: PieChart },
-  { id: 'dca', label: 'Jadual DCA', icon: CalendarDays },
-  { id: 'simulasi', label: 'Simulasi', icon: LineChart },
-  { id: 'tetapan', label: 'Tetapan', icon: Settings },
+  { id: 'dca', label: 'DCA Schedule', icon: CalendarDays },
+  { id: 'simulasi', label: 'Simulation', icon: LineChart },
+  { id: 'tetapan', label: 'Settings', icon: Settings },
 ];
 
 export default function App() {
@@ -73,8 +73,8 @@ export default function App() {
   }) => {
     const res = recordTransaction(payload);
     if (res.ok) {
-      const actionLabel = payload.type === 'beli' ? 'Belian' : 'Jualan';
-      setToastMsg(`${actionLabel} ${payload.stockName} disimpan ke Portfolio`);
+      const actionLabel = payload.type === 'beli' ? 'Buy' : 'Sell';
+      setToastMsg(`${actionLabel} order for ${payload.stockName} saved to Portfolio`);
     }
     return res;
   };
@@ -100,7 +100,7 @@ export default function App() {
 
           {/* Zone 2: Desktop Navigation Links */}
           <nav
-            aria-label="Navigasi utama"
+            aria-label="Main navigation"
             className="hidden md:flex items-center gap-6 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
@@ -126,7 +126,7 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              aria-label="Notifikasi"
+              aria-label="Notifications"
               onClick={() => setNotifOpen((prev) => !prev)}
               className="relative w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150"
             >
@@ -142,7 +142,7 @@ export default function App() {
               className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-semibold hover:bg-primary active:scale-95 transition-all duration-150 whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
-              <span>Rekod Transaksi</span>
+              <span>Log Trade</span>
             </button>
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Floating Primary CTA Button (Mobile only on Portfolio screen, matching Stitch) */}
+      {/* Floating Primary CTA Button (Mobile only on Portfolio screen) */}
       {activeTab === 'portfolio' && (
         <button
           type="button"
@@ -206,13 +206,13 @@ export default function App() {
           className="md:hidden fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-primary-container text-on-primary-container text-sm font-semibold shadow-lg active:scale-95 transition-all duration-150"
         >
           <Plus className="w-5 h-5" />
-          <span>Rekod Transaksi</span>
+          <span>Log Trade</span>
         </button>
       )}
 
       {/* BottomNavBar (Mobile) */}
       <nav
-        aria-label="Navigasi bawah"
+        aria-label="Bottom navigation"
         className="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-2 h-16 pb-safe bg-surface-container border-t border-outline-variant/20"
       >
         {NAV_ITEMS.map((item) => {

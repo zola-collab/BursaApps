@@ -119,7 +119,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
     });
 
     if (!res.ok) {
-      setErrorMsg(res.error || 'Sila semak input transaksi anda.');
+      setErrorMsg(res.error || 'Please check your transaction input.');
       return;
     }
     onClose();
@@ -153,15 +153,15 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               id="sheet-title"
               className="font-display text-xl font-semibold text-on-surface"
             >
-              Rekod Belian / Jualan
+              Log Buy / Sell Trade
             </h2>
             <p className="text-xs text-on-surface-variant">
-              Bursa Malaysia · Pasaran Utama
+              Bursa Malaysia · Main Market
             </p>
           </div>
           <button
             type="button"
-            aria-label="Tutup"
+            aria-label="Close"
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors active:scale-95"
           >
@@ -174,7 +174,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
           onSubmit={handleSubmit}
           className="px-4 sm:px-5 pb-5 pt-4 space-y-4 overflow-y-auto flex-1"
         >
-          {/* Segmented Toggle: Beli / Jual */}
+          {/* Segmented Toggle: Buy / Sell */}
           <div className="bg-surface-container-lowest p-1 rounded-xl grid grid-cols-2 gap-1 border border-outline-variant/30">
             <button
               type="button"
@@ -189,7 +189,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               }`}
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Beli (Buy)</span>
+              <span>Buy</span>
             </button>
 
             <button
@@ -205,22 +205,22 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               }`}
             >
               <MinusCircle className="w-4 h-4" />
-              <span>Jual (Sell)</span>
+              <span>Sell</span>
             </button>
           </div>
 
-          {/* Dropdown: Kaunter Saham */}
+          {/* Dropdown: Stock Counter */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="stock-select"
                 className="block text-xs font-medium text-on-surface-variant"
               >
-                Kaunter Saham
+                Stock Counter
               </label>
               {currentHolding && (
                 <span className="text-[11px] text-primary tabular-nums">
-                  Pegangan: {currentHolding.units.toLocaleString('en-MY')} unit
+                  Held: {currentHolding.units.toLocaleString('en-MY')} units
                 </span>
               )}
             </div>
@@ -249,7 +249,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
                 htmlFor="price-input"
                 className="block text-xs font-medium text-on-surface-variant"
               >
-                Harga Seunit (RM)
+                Unit Price (RM)
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-on-surface-variant">
@@ -272,7 +272,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
                 htmlFor="units-input"
                 className="block text-xs font-medium text-on-surface-variant"
               >
-                Jumlah Unit
+                Total Units
               </label>
               <input
                 id="units-input"
@@ -286,14 +286,14 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
             </div>
           </div>
 
-          {/* Auto-Calculated Jumlah Nilai (RM) */}
+          {/* Auto-Calculated Total Value (RM) */}
           <div className="bg-surface-container-low rounded-xl p-4 border border-outline-variant/30 flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-on-surface-variant">
-                Jumlah Nilai (RM)
+                Total Value (RM)
               </p>
               <p className="text-xs text-on-surface-variant/80">
-                Tidak termasuk caj broker
+                Excludes brokerage fees
               </p>
             </div>
             <p className="font-display text-2xl font-bold text-on-surface tabular-nums">
@@ -301,7 +301,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
             </p>
           </div>
 
-          {/* Auto-Preview Card: Had Cut-Loss Trigger Price */}
+          {/* Auto-Preview Card: Cut-Loss Trigger Price */}
           {mode === 'beli' && (
             <div className="bg-error-container/20 rounded-xl p-4 border border-tertiary-container/30 flex items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
@@ -310,10 +310,10 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
                 </div>
                 <div>
                   <p className="text-xs font-medium text-tertiary">
-                    Had Cut-Loss ({cutLossPct}%)
+                    Cut-Loss Limit ({cutLossPct}%)
                   </p>
                   <p className="text-xs text-on-surface-variant">
-                    Amaran automatik jika harga jatuh ke paras ini
+                    Automatic alert if price drops to this level
                   </p>
                 </div>
               </div>
@@ -340,7 +340,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               className="w-full py-3.5 rounded-xl bg-primary-container text-on-primary-container text-sm font-semibold hover:bg-primary transition-all duration-150 active:scale-[0.98] flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-5 h-5" />
-              <span>Simpan ke Portfolio</span>
+              <span>Save to Portfolio</span>
             </button>
           </div>
         </form>

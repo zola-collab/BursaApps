@@ -25,14 +25,14 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
         aria-hidden="true"
       />
       <section
-        aria-label="Notifikasi Portfolio"
+        aria-label="Portfolio Notifications"
         className="relative z-10 w-full max-w-sm mt-12 bg-surface-container rounded-2xl border border-outline-variant/40 shadow-2xl overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant/30">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-primary" />
             <h2 className="font-display text-base font-semibold text-on-surface">
-              Notifikasi &amp; Amaran
+              Notifications &amp; Alerts
             </h2>
           </div>
           <div className="flex items-center gap-1">
@@ -43,12 +43,12 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-primary hover:bg-primary-container/15 transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
-                Tanda Dibaca
+                Mark All Read
               </button>
             )}
             <button
               type="button"
-              aria-label="Tutup notifikasi"
+              aria-label="Close notifications"
               onClick={onClose}
               className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
             >
@@ -60,7 +60,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
         <div className="max-h-[60dvh] overflow-y-auto divide-y divide-outline-variant/20">
           {alerts.length === 0 ? (
             <div className="p-6 text-center text-sm text-on-surface-variant">
-              Tiada amaran aktif buat masa ini. Semua kaunter berada dalam julat selamat.
+              No active alerts right now. All counters are within safe range.
             </div>
           ) : (
             alerts.map((alert) => (

@@ -17,6 +17,22 @@ import {
 
 const STORAGE_KEY = 'bursatrack_state_v1';
 
+const CATEGORY_MIGRATION_MAP: Record<string, AssetCategory> = {
+  'Teras DC & Utiliti': 'Core DC & Utilities',
+  Semikonduktor: 'Semiconductors',
+  'Penampan Dividen & Tunai': 'Dividend Buffer & Cash',
+  'Satelit Digital': 'Digital Satellites',
+};
+
+const DCA_NAME_MIGRATION_MAP: Record<string, string> = {
+  'Kaunter Dividen / REIT': 'Dividend / REIT Counter',
+  'Keselamatan Siber': 'Cybersecurity',
+};
+
+function migrateCategory(cat: string): AssetCategory {
+  return CATEGORY_MIGRATION_MAP[cat] || (cat as AssetCategory);
+}
+
 export interface NotificationItem {
   id: string;
   severity: 'danger' | 'success' | 'info';
@@ -37,9 +53,31 @@ function loadState(): BursaState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_BURSA_STATE;
     const parsed = JSON.parse(raw) as Partial<BursaState>;
+    const holdings = (parsed.holdings || INITIAL_BURSA_STATE.holdings).map(
+      (h) => ({
+        ...h,
+        category: migrateCategory(h.category),
+      })
+    );
+    const transactions = (
+      parsed.transactions || INITIAL_BURSA_STATE.transactions
+    ).map((t) => ({
+      ...t,
+      category: migrateCategory(t.category),
+    }));
+    const dcaItems = (parsed.dcaItems || INITIAL_BURSA_STATE.dcaItems).map(
+      (d) => ({
+        ...d,
+        name: DCA_NAME_MIGRATION_MAP[d.name] || d.name,
+      })
+    );
+
     return {
       ...INITIAL_BURSA_STATE,
       ...parsed,
+      holdings,
+      transactions,
+      dcaItems,
       settings: {
         ...INITIAL_BURSA_STATE.settings,
         ...(parsed.settings || {}),
@@ -91,14 +129,16 @@ export function useBursaStore() {
 
     // Allocation breakdown by capital
     const categoryTotals: Record<AssetCategory, number> = {
-      'Teras DC & Utiliti': 0,
-      Semikonduktor: 0,
-      'Penampan Dividen & Tunai': state.cashReserveCapital,
-      'Satelit Digital': 0,
+      'Core DC & Utilities': 0,
+      Semiconductors: 0,
+      'Dividend Buffer & Cash': state.cashReserveCapital,
+      'Digital Satellites': 0,
     };
 
     for (const h of state.holdings) {
-      categoryTotals[h.category] += h.units * h.avgBuyPrice;
+      const cat = migrateCategory(h.category);
+      categoryTotals[cat] =
+        (categoryTotals[cat] || 0) + h.units * h.avgBuyPrice;
     }
 
     const allocations: AllocationSlice[] = CATEGORY_ORDER.map((category) => {
@@ -138,9 +178,9 @@ export function useBursaStore() {
           severity: 'danger',
           title:
             gainPct <= h.cutLossLimitPct
-              ? `Had Cut-Loss Dicapai: ${h.name} (${h.code})`
-              : `Amaran Cut-Loss: ${h.name} (${h.code})`,
-          detail: `Prestasi ${gainPct.toFixed(1)}% berbanding had ${h.cutLossLimitPct}%. Semak kedudukan segera.`,
+              ? `Cut-Loss Limit Reached: ${h.name} (${h.code})`
+              : `Cut-Loss Alert: ${h.name} (${h.code})`,
+          detail: `Performance is ${gainPct.toFixed(1)}% vs ${h.cutLossLimitPct}% limit. Review position promptly.`,
           read: state.readNotificationIds.includes(id),
         });
       }
@@ -152,8 +192,8 @@ export function useBursaStore() {
         alerts.push({
           id,
           severity: 'success',
-          title: `Kunci Untung 50%: ${h.name} (${h.code})`,
-          detail: `Kaunter meningkat +${gainPct.toFixed(1)}% melepasi sasaran +${state.settings.profitLockTriggerPct}%.`,
+          title: `Lock 50% Profit: ${h.name} (${h.code})`,
+          detail: `Counter gained +${gainPct.toFixed(1)}%, exceeding the +${state.settings.profitLockTriggerPct}% target.`,
           read: state.readNotificationIds.includes(id),
         });
       }
@@ -168,8 +208,8 @@ export function useBursaStore() {
         alerts.push({
           id,
           severity: 'info',
-          title: 'Jadual DCA Jan 2027 Aktif',
-          detail: `${janPending} kaunter belum ditandakan beli untuk peruntukan bulan Januari.`,
+          title: 'Jan 2027 DCA Schedule Active',
+          detail: `${janPending} counters remaining for January DCA allocation.`,
           read: state.readNotificationIds.includes(id),
         });
       }
@@ -206,21 +246,28 @@ export function useBursaStore() {
     }): { ok: boolean; error?: string } => {
       const { type, stockName, stockCode, price, units } = payload;
       if (price <= 0 || units <= 0) {
-        return { ok: false, error: 'Harga dan jumlah unit mesti melebihi sifar.' };
+        return {
+          ok: false,
+          error: 'Price and unit quantity must be greater than zero.',
+        };
       }
 
       const catalogMatch = STOCK_CATALOG.find(
-        (c) => c.code === stockCode || c.name.toLowerCase() === stockName.toLowerCase()
+        (c) =>
+          c.code === stockCode ||
+          c.name.toLowerCase() === stockName.toLowerCase()
       );
       const category =
-        payload.category || catalogMatch?.category || 'Teras DC & Utiliti';
+        payload.category || catalogMatch?.category || 'Core DC & Utilities';
       const cutLossLimitPct =
         payload.cutLossLimitPct ??
         catalogMatch?.defaultCutLossPct ??
         state.settings.defaultCutLossPct;
 
       const existing = state.holdings.find(
-        (h) => h.code === stockCode || h.name.toLowerCase() === stockName.toLowerCase()
+        (h) =>
+          h.code === stockCode ||
+          h.name.toLowerCase() === stockName.toLowerCase()
       );
 
       if (type === 'jual') {
@@ -228,7 +275,7 @@ export function useBursaStore() {
           const available = existing ? existing.units : 0;
           return {
             ok: false,
-            error: `Unit pegangan tidak mencukupi (tersedia: ${available.toLocaleString('en-MY')} unit).`,
+            error: `Insufficient units held (available: ${available.toLocaleString('en-MY')} units).`,
           };
         }
       }

@@ -31,7 +31,7 @@ export function formatPct(value: number, showPlus = true): string {
 export function formatDateShort(isoString: string): string {
   try {
     const d = new Date(isoString);
-    return d.toLocaleDateString('ms-MY', {
+    return d.toLocaleDateString('en-MY', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

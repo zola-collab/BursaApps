@@ -21,11 +21,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
 
   const handleExportCsv = () => {
-    const header = 'Tarikh,Jenis,Kaunter,Kod,Kategori,Harga (RM),Unit,Jumlah (RM)\n';
+    const header =
+      'Date,Type,Stock,Code,Category,Price (RM),Units,Total Value (RM)\n';
     const rows = transactions
       .map(
         (t) =>
-          `"${t.timestamp}","${t.type.toUpperCase()}","${t.stockName}","${t.stockCode}","${t.category}",${t.price.toFixed(
+          `"${t.timestamp}","${t.type === 'beli' ? 'BUY' : 'SELL'}","${t.stockName}","${t.stockCode}","${t.category}",${t.price.toFixed(
             2
           )},${t.units},${t.totalValue.toFixed(2)}`
       )
@@ -35,22 +36,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'bursatrack-transaksi.csv';
+    link.download = 'bursatrack-transactions.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    onShowToast('Rekod transaksi dieksport ke CSV');
+    onShowToast('Transactions exported to CSV');
   };
 
   return (
     <div className="space-y-5">
       <div>
         <span className="text-[11px] font-medium text-primary uppercase tracking-wider">
-          Konfigurasi Portfolio
+          Portfolio Configuration
         </span>
         <h1 className="font-display text-2xl font-bold text-on-surface mt-0.5">
-          Tetapan &amp; Kawalan Risiko
+          Settings &amp; Risk Controls
         </h1>
       </div>
 
@@ -63,10 +64,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div>
               <h2 className="font-display text-lg font-semibold text-on-surface">
-                Parameter Risiko &amp; Cut-Loss
+                Risk &amp; Cut-Loss Parameters
               </h2>
               <p className="text-xs text-on-surface-variant">
-                Menyelaraskan ambang amaran Circuit Breaker dan kunci untung
+                Configure Circuit Breaker drawdown limits and profit-lock thresholds
               </p>
             </div>
           </div>
@@ -78,7 +79,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 htmlFor="set-cb"
                 className="text-sm text-on-surface-variant"
               >
-                Had Circuit Breaker Portfolio
+                Portfolio Circuit Breaker Limit
               </label>
               <span className="text-sm font-semibold text-tertiary tabular-nums">
                 {settings.circuitBreakerPct}%
@@ -109,7 +110,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 htmlFor="set-cl"
                 className="text-sm text-on-surface-variant"
               >
-                Had Cut-Loss Lalai (Kaunter Baharu)
+                Default Cut-Loss Limit (New Stocks)
               </label>
               <span className="text-sm font-semibold text-on-surface tabular-nums">
                 {settings.defaultCutLossPct}%
@@ -140,7 +141,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 htmlFor="set-pl"
                 className="text-sm text-on-surface-variant"
               >
-                Sasaran Kunci Untung 50%
+                Lock 50% Profit Target
               </label>
               <span className="text-sm font-semibold text-primary tabular-nums">
                 +{settings.profitLockTriggerPct}%
@@ -173,7 +174,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 htmlFor="set-res"
                 className="text-sm text-on-surface-variant"
               >
-                Sasaran Rizab Tunai Kecemasan
+                Emergency Cash Reserve Target
               </label>
               <span className="text-sm font-semibold text-secondary tabular-nums">
                 {formatRMInteger(settings.emergencyReserve)}
@@ -206,7 +207,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <Bell className="w-4 h-4" />
               </div>
               <h2 className="font-display text-lg font-semibold text-on-surface">
-                Keutamaan Notifikasi
+                Notification Preferences
               </h2>
             </div>
 
@@ -214,10 +215,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <label className="flex items-center justify-between gap-3 pt-1 cursor-pointer">
                 <div>
                   <p className="text-sm font-medium text-on-surface">
-                    Amaran Cut-Loss Automatik
+                    Automatic Cut-Loss Alerts
                   </p>
                   <p className="text-xs text-on-surface-variant">
-                    Notifikasi apabila harga menghampiri had susut
+                    Notify when price approaches cut-loss threshold
                   </p>
                 </div>
                 <input
@@ -233,10 +234,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <label className="flex items-center justify-between gap-3 pt-3 cursor-pointer">
                 <div>
                   <p className="text-sm font-medium text-on-surface">
-                    Notifikasi Kunci Untung 50%
+                    50% Profit-Lock Alerts
                   </p>
                   <p className="text-xs text-on-surface-variant">
-                    Peringatan apabila kaunter melepasi sasaran untung
+                    Alert when a stock exceeds profit target
                   </p>
                 </div>
                 <input
@@ -252,10 +253,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <label className="flex items-center justify-between gap-3 pt-3 cursor-pointer">
                 <div>
                   <p className="text-sm font-medium text-on-surface">
-                    Peringatan Bulanan DCA
+                    Monthly DCA Reminders
                   </p>
                   <p className="text-xs text-on-surface-variant">
-                    Papar baki kaunter Jadual DCA Q1 2027
+                    Show remaining counters in Q1 2027 DCA Schedule
                   </p>
                 </div>
                 <input
@@ -272,10 +273,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <section className="bg-surface-container rounded-xl p-4 sm:p-5 border border-outline-variant/40 space-y-3">
             <h2 className="font-display text-lg font-semibold text-on-surface">
-              Pengurusan Data
+              Data Management
             </h2>
             <p className="text-xs text-on-surface-variant">
-              Data portfolio, jadual DCA, dan simulasi disimpan secara automatik dalam pelayar anda.
+              Your portfolio, DCA schedule, and simulation settings are saved automatically in your browser.
             </p>
 
             <div className="space-y-2.5 pt-1">
@@ -285,7 +286,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface text-sm font-medium flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4 text-primary" />
-                Eksport Rekod Transaksi (CSV)
+                Export Transactions (CSV)
               </button>
 
               {!confirmReset ? (
@@ -295,12 +296,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="w-full py-2.5 px-4 rounded-xl bg-error-container/25 hover:bg-error-container/40 text-tertiary text-sm font-medium flex items-center justify-center gap-2 transition-colors border border-tertiary-container/30"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Set Semula Data Demo
+                  Reset Demo Data
                 </button>
               ) : (
                 <div className="p-3 rounded-xl bg-error-container/30 border border-tertiary-container/40 space-y-2">
                   <p className="text-xs text-on-error-container">
-                    Sahkan set semula semua rekod ke tetapan asal BursaTrack?
+                    Reset all records back to BursaTrack defaults?
                   </p>
                   <div className="flex items-center gap-2">
                     <button
@@ -308,18 +309,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       onClick={() => {
                         onResetAllData();
                         setConfirmReset(false);
-                        onShowToast('Data portfolio telah diset semula');
+                        onShowToast('Portfolio data has been reset');
                       }}
                       className="flex-1 py-2 px-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90 transition-opacity"
                     >
-                      Ya, Set Semula
+                      Yes, Reset
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
                       className="flex-1 py-2 px-3 rounded-lg bg-surface-container-high text-on-surface text-xs font-medium"
                     >
-                      Batal
+                      Cancel
                     </button>
                   </div>
                 </div>
