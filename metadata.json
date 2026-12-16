@@ -1,0 +1,6 @@
+{
+  "name": "BursaTrack",
+  "description": "Penjejak Portfolio Bursa Malaysia, Pantauan Cut-Loss, Jadual DCA Q1 2027 & Simulator 2027–2029.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,396 @@
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  AppSettings,
+  AssetCategory,
+  BursaState,
+  DcaItem,
+  SimulationParams,
+  StockHolding,
+  TransactionRecord,
+} from '../types/bursa';
+import {
+  CATEGORY_COLORS,
+  CATEGORY_ORDER,
+  INITIAL_BURSA_STATE,
+  STOCK_CATALOG,
+} from '../data/initialData';
+
+const STORAGE_KEY = 'bursatrack_state_v1';
+
+export interface NotificationItem {
+  id: string;
+  severity: 'danger' | 'success' | 'info';
+  title: string;
+  detail: string;
+  read: boolean;
+}
+
+export interface AllocationSlice {
+  category: AssetCategory;
+  amount: number;
+  pct: number;
+  color: string;
+}
+
+function loadState(): BursaState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return INITIAL_BURSA_STATE;
+    const parsed = JSON.parse(raw) as Partial<BursaState>;
+    return {
+      ...INITIAL_BURSA_STATE,
+      ...parsed,
+      settings: {
+        ...INITIAL_BURSA_STATE.settings,
+        ...(parsed.settings || {}),
+      },
+      simulation: {
+        ...INITIAL_BURSA_STATE.simulation,
+        ...(parsed.simulation || {}),
+      },
+    };
+  } catch {
+    return INITIAL_BURSA_STATE;
+  }
+}
+
+export function useBursaStore() {
+  const [state, setState] = useState<BursaState>(loadState);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state]);
+
+  const metrics = useMemo(() => {
+    const holdingsCapital = state.holdings.reduce(
+      (sum, h) => sum + h.units * h.avgBuyPrice,
+      0
+    );
+    const holdingsCurrent = state.holdings.reduce(
+      (sum, h) => sum + h.units * h.currentPrice,
+      0
+    );
+
+    const totalCapital = holdingsCapital + state.cashReserveCapital;
+    const totalCurrentValue =
+      holdingsCurrent + state.cashReserveCapital + state.cashDividendEarned;
+    const totalProfitRM = totalCurrentValue - totalCapital;
+    const totalProfitPct =
+      totalCapital > 0 ? (totalProfitRM / totalCapital) * 100 : 0;
+
+    const circuitBreakerFloor =
+      totalCapital * (1 + state.settings.circuitBreakerPct / 100);
+    const isCircuitBreakerTriggered = totalCurrentValue <= circuitBreakerFloor;
+    const isCircuitBreakerNear =
+      !isCircuitBreakerTriggered &&
+      totalProfitPct <= state.settings.circuitBreakerPct + 3;
+
+    // Allocation breakdown by capital
+    const categoryTotals: Record<AssetCategory, number> = {
+      'Teras DC & Utiliti': 0,
+      Semikonduktor: 0,
+      'Penampan Dividen & Tunai': state.cashReserveCapital,
+      'Satelit Digital': 0,
+    };
+
+    for (const h of state.holdings) {
+      categoryTotals[h.category] += h.units * h.avgBuyPrice;
+    }
+
+    const allocations: AllocationSlice[] = CATEGORY_ORDER.map((category) => {
+      const amount = categoryTotals[category];
+      const pct = totalCapital > 0 ? (amount / totalCapital) * 100 : 0;
+      return {
+        category,
+        amount,
+        pct,
+        color: CATEGORY_COLORS[category],
+      };
+    });
+
+    // DCA Q1 Progress
+    const dcaTotalBudget = state.dcaItems.reduce(
+      (sum, item) => sum + item.targetAmount,
+      0
+    );
+    const dcaInvested = state.dcaItems
+      .filter((item) => item.checked)
+      .reduce((sum, item) => sum + item.targetAmount, 0);
+    const dcaProgressPct =
+      dcaTotalBudget > 0 ? Math.round((dcaInvested / dcaTotalBudget) * 100) : 0;
+
+    // Notifications derived from live holdings & DCA status
+    const alerts: NotificationItem[] = [];
+    for (const h of state.holdings) {
+      const gainPct =
+        h.avgBuyPrice > 0
+          ? ((h.currentPrice - h.avgBuyPrice) / h.avgBuyPrice) * 100
+          : 0;
+      const dist = gainPct - h.cutLossLimitPct;
+      if (state.settings.autoCutLossAlert && dist <= 2.5) {
+        const id = `alert-cl-${h.code}-${Math.round(gainPct * 10)}`;
+        alerts.push({
+          id,
+          severity: 'danger',
+          title:
+            gainPct <= h.cutLossLimitPct
+              ? `Had Cut-Loss Dicapai: ${h.name} (${h.code})`
+              : `Amaran Cut-Loss: ${h.name} (${h.code})`,
+          detail: `Prestasi ${gainPct.toFixed(1)}% berbanding had ${h.cutLossLimitPct}%. Semak kedudukan segera.`,
+          read: state.readNotificationIds.includes(id),
+        });
+      }
+      if (
+        state.settings.profitLockAlert &&
+        gainPct >= state.settings.profitLockTriggerPct
+      ) {
+        const id = `alert-pl-${h.code}`;
+        alerts.push({
+          id,
+          severity: 'success',
+          title: `Kunci Untung 50%: ${h.name} (${h.code})`,
+          detail: `Kaunter meningkat +${gainPct.toFixed(1)}% melepasi sasaran +${state.settings.profitLockTriggerPct}%.`,
+          read: state.readNotificationIds.includes(id),
+        });
+      }
+    }
+
+    if (state.settings.monthlyDcaReminder) {
+      const janPending = state.dcaItems.filter(
+        (d) => d.month === 'jan' && !d.checked
+      ).length;
+      if (janPending > 0) {
+        const id = `alert-dca-jan-${janPending}`;
+        alerts.push({
+          id,
+          severity: 'info',
+          title: 'Jadual DCA Jan 2027 Aktif',
+          detail: `${janPending} kaunter belum ditandakan beli untuk peruntukan bulan Januari.`,
+          read: state.readNotificationIds.includes(id),
+        });
+      }
+    }
+
+    const unreadCount = alerts.filter((a) => !a.read).length;
+
+    return {
+      totalCapital,
+      totalCurrentValue,
+      totalProfitRM,
+      totalProfitPct,
+      circuitBreakerFloor,
+      isCircuitBreakerTriggered,
+      isCircuitBreakerNear,
+      allocations,
+      dcaTotalBudget,
+      dcaInvested,
+      dcaProgressPct,
+      alerts,
+      unreadCount,
+    };
+  }, [state]);
+
+  const recordTransaction = useCallback(
+    (payload: {
+      type: 'beli' | 'jual';
+      stockName: string;
+      stockCode: string;
+      category?: AssetCategory;
+      price: number;
+      units: number;
+      cutLossLimitPct?: number;
+    }): { ok: boolean; error?: string } => {
+      const { type, stockName, stockCode, price, units } = payload;
+      if (price <= 0 || units <= 0) {
+        return { ok: false, error: 'Harga dan jumlah unit mesti melebihi sifar.' };
+      }
+
+      const catalogMatch = STOCK_CATALOG.find(
+        (c) => c.code === stockCode || c.name.toLowerCase() === stockName.toLowerCase()
+      );
+      const category =
+        payload.category || catalogMatch?.category || 'Teras DC & Utiliti';
+      const cutLossLimitPct =
+        payload.cutLossLimitPct ??
+        catalogMatch?.defaultCutLossPct ??
+        state.settings.defaultCutLossPct;
+
+      const existing = state.holdings.find(
+        (h) => h.code === stockCode || h.name.toLowerCase() === stockName.toLowerCase()
+      );
+
+      if (type === 'jual') {
+        if (!existing || existing.units < units) {
+          const available = existing ? existing.units : 0;
+          return {
+            ok: false,
+            error: `Unit pegangan tidak mencukupi (tersedia: ${available.toLocaleString('en-MY')} unit).`,
+          };
+        }
+      }
+
+      const totalValue = price * units;
+      const newTx: TransactionRecord = {
+        id: `tx-${Date.now()}`,
+        type,
+        stockName,
+        stockCode,
+        category,
+        price,
+        units,
+        totalValue,
+        cutLossLimitPct,
+        timestamp: new Date().toISOString(),
+      };
+
+      setState((prev) => {
+        let nextHoldings = [...prev.holdings];
+        let nextCashCapital = prev.cashReserveCapital;
+
+        if (type === 'beli') {
+          if (existing) {
+            nextHoldings = nextHoldings.map((h) => {
+              if (h.id !== existing.id) return h;
+              const newTotalUnits = h.units + units;
+              const newAvgBuy =
+                (h.units * h.avgBuyPrice + units * price) / newTotalUnits;
+              return {
+                ...h,
+                units: newTotalUnits,
+                avgBuyPrice: Number(newAvgBuy.toFixed(4)),
+                currentPrice: price,
+              };
+            });
+          } else {
+            const created: StockHolding = {
+              id: `${stockName.toLowerCase().replace(/\s+/g, '-')}-${stockCode || Date.now()}`,
+              name: stockName,
+              code: stockCode || '0000',
+              category,
+              units,
+              avgBuyPrice: price,
+              currentPrice: price,
+              cutLossLimitPct,
+            };
+            nextHoldings.push(created);
+          }
+        } else if (existing) {
+          const remaining = existing.units - units;
+          if (remaining <= 0) {
+            nextHoldings = nextHoldings.filter((h) => h.id !== existing.id);
+          } else {
+            nextHoldings = nextHoldings.map((h) =>
+              h.id === existing.id
+                ? { ...h, units: remaining, currentPrice: price }
+                : h
+            );
+          }
+          nextCashCapital += totalValue;
+        }
+
+        return {
+          ...prev,
+          holdings: nextHoldings,
+          cashReserveCapital: nextCashCapital,
+          transactions: [newTx, ...prev.transactions],
+        };
+      });
+
+      return { ok: true };
+    },
+    [state.holdings, state.settings.defaultCutLossPct]
+  );
+
+  const updateHoldingPrice = useCallback(
+    (holdingId: string, newPrice: number, newCutLossLimitPct?: number) => {
+      if (newPrice <= 0) return;
+      setState((prev) => ({
+        ...prev,
+        holdings: prev.holdings.map((h) =>
+          h.id === holdingId
+            ? {
+                ...h,
+                currentPrice: newPrice,
+                cutLossLimitPct:
+                  newCutLossLimitPct !== undefined
+                    ? newCutLossLimitPct
+                    : h.cutLossLimitPct,
+              }
+            : h
+        ),
+      }));
+    },
+    []
+  );
+
+  const toggleDcaItem = useCallback((itemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      dcaItems: prev.dcaItems.map((item: DcaItem) =>
+        item.id === itemId ? { ...item, checked: !item.checked } : item
+      ),
+    }));
+  }, []);
+
+  const updateSimulation = useCallback(
+    (partial: Partial<SimulationParams>) => {
+      setState((prev) => ({
+        ...prev,
+        simulation: { ...prev.simulation, ...partial },
+      }));
+    },
+    []
+  );
+
+  const resetSimulation = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      simulation: INITIAL_BURSA_STATE.simulation,
+    }));
+  }, []);
+
+  const updateSettings = useCallback((partial: Partial<AppSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...partial },
+    }));
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      readNotificationIds: Array.from(
+        new Set([
+          ...prev.readNotificationIds,
+          ...metrics.alerts.map((a) => a.id),
+        ])
+      ),
+    }));
+  }, [metrics.alerts]);
+
+  const resetAllData = useCallback(() => {
+    setState(INITIAL_BURSA_STATE);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  return {
+    state,
+    metrics,
+    recordTransaction,
+    updateHoldingPrice,
+    toggleDcaItem,
+    updateSimulation,
+    resetSimulation,
+    updateSettings,
+    markAllNotificationsRead,
+    resetAllData,
+  };
+}
