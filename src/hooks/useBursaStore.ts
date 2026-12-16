@@ -415,6 +415,128 @@ export function useBursaStore() {
     [state.holdings, state.settings.defaultCutLossPct, marketQuotes]
   );
 
+  const importTransactions = useCallback(
+    (
+      rows: Array<{
+        type: 'beli' | 'jual';
+        stockName: string;
+        stockCode: string;
+        price: number;
+        units: number;
+        timestamp?: string;
+      }>
+    ): { importedCount: number; skippedCount: number } => {
+      if (rows.length === 0) {
+        return { importedCount: 0, skippedCount: 0 };
+      }
+
+      let importedCount = 0;
+      let skippedCount = 0;
+
+      setState((prev) => {
+        let nextHoldings = [...prev.holdings];
+        let nextCashCapital = prev.cashReserveCapital;
+        const newTxs: TransactionRecord[] = [];
+
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          if (row.price <= 0 || row.units <= 0) {
+            skippedCount++;
+            continue;
+          }
+
+          const catalogMatch = STOCK_CATALOG.find(
+            (c) =>
+              c.code === row.stockCode ||
+              c.name.toLowerCase() === row.stockName.toLowerCase()
+          );
+          const category = catalogMatch?.category || 'Core DC & Utilities';
+          const cutLossLimitPct =
+            catalogMatch?.defaultCutLossPct ?? prev.settings.defaultCutLossPct;
+
+          const existingIdx = nextHoldings.findIndex(
+            (h) =>
+              h.code === row.stockCode ||
+              h.name.toLowerCase() === row.stockName.toLowerCase()
+          );
+
+          if (row.type === 'jual') {
+            if (existingIdx === -1 || nextHoldings[existingIdx].units < row.units) {
+              skippedCount++;
+              continue;
+            }
+          }
+
+          const totalValue = row.price * row.units;
+          newTxs.push({
+            id: `tx-csv-${Date.now()}-${i}`,
+            type: row.type,
+            stockName: row.stockName,
+            stockCode: row.stockCode,
+            category,
+            price: row.price,
+            units: row.units,
+            totalValue,
+            cutLossLimitPct,
+            timestamp: row.timestamp || new Date().toISOString(),
+          });
+
+          if (row.type === 'beli') {
+            if (existingIdx !== -1) {
+              const existing = nextHoldings[existingIdx];
+              const newTotalUnits = existing.units + row.units;
+              const newAvgBuy =
+                (existing.units * existing.avgBuyPrice + row.units * row.price) /
+                newTotalUnits;
+              nextHoldings[existingIdx] = {
+                ...existing,
+                units: newTotalUnits,
+                avgBuyPrice: Number(newAvgBuy.toFixed(4)),
+                currentPrice: marketQuotes[existing.code]?.price ?? row.price,
+              };
+            } else {
+              nextHoldings.push({
+                id: `${row.stockName.toLowerCase().replace(/\s+/g, '-')}-${row.stockCode || Date.now()}-${i}`,
+                name: row.stockName,
+                code: row.stockCode || '0000',
+                category,
+                units: row.units,
+                avgBuyPrice: row.price,
+                currentPrice: marketQuotes[row.stockCode]?.price ?? row.price,
+                cutLossLimitPct,
+              });
+            }
+          } else if (existingIdx !== -1) {
+            const existing = nextHoldings[existingIdx];
+            const remaining = existing.units - row.units;
+            if (remaining <= 0) {
+              nextHoldings = nextHoldings.filter((_, idx) => idx !== existingIdx);
+            } else {
+              nextHoldings[existingIdx] = {
+                ...existing,
+                units: remaining,
+                currentPrice: marketQuotes[existing.code]?.price ?? row.price,
+              };
+            }
+            nextCashCapital += totalValue;
+          }
+
+          importedCount++;
+        }
+
+        return {
+          ...prev,
+          holdings: nextHoldings,
+          cashReserveCapital: nextCashCapital,
+          transactions: [...newTxs.reverse(), ...prev.transactions],
+        };
+      });
+
+      return { importedCount, skippedCount };
+    },
+    [marketQuotes]
+  );
+
   const updateHoldingPrice = useCallback(
     (holdingId: string, newPrice: number, newCutLossLimitPct?: number) => {
       if (newPrice <= 0) return;
@@ -499,6 +621,7 @@ export function useBursaStore() {
     lastPricesUpdatedAt,
     refreshMarketPrices,
     recordTransaction,
+    importTransactions,
     updateHoldingPrice,
     toggleDcaItem,
     updateSimulation,

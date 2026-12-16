@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Download, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Bell, Download, ExternalLink, RotateCcw, ShieldAlert, Upload } from 'lucide-react';
 import { AppSettings, TransactionRecord } from '../types/bursa';
 import { formatRMInteger } from '../utils/formatters';
 
@@ -9,6 +9,7 @@ interface SettingsViewProps {
   onUpdateSettings: (partial: Partial<AppSettings>) => void;
   onResetAllData: () => void;
   onShowToast: (msg: string) => void;
+  onOpenBrokerHub: (tab?: 'csv' | 'portals') => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -17,6 +18,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onResetAllData,
   onShowToast,
+  onOpenBrokerHub,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -282,8 +284,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="space-y-2.5 pt-1">
               <button
                 type="button"
+                onClick={() => onOpenBrokerHub('csv')}
+                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+              >
+                <Upload className="w-4 h-4 text-primary" />
+                Import Broker CSV
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenBrokerHub('portals')}
+                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+              >
+                <ExternalLink className="w-4 h-4 text-secondary" />
+                Malaysian Broker Portals
+              </button>
+
+              <button
+                type="button"
                 onClick={handleExportCsv}
-                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4 text-primary" />
                 Export Transactions (CSV)

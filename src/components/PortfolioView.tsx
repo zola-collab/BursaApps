@@ -4,6 +4,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Check,
+  FileSpreadsheet,
   Pencil,
   Plus,
   RefreshCw,
@@ -45,6 +46,7 @@ interface PortfolioViewProps {
   onRefreshPrices: () => void;
   onOpenTransaction: (prefillCode?: string, prefillMode?: 'beli' | 'jual') => void;
   onUpdateHoldingPrice: (holdingId: string, newPrice: number, newCutLoss?: number) => void;
+  onOpenBrokerHub: (tab?: 'csv' | 'portals') => void;
 }
 
 export const PortfolioView: React.FC<PortfolioViewProps> = ({
@@ -65,6 +67,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   onRefreshPrices,
   onOpenTransaction,
   onUpdateHoldingPrice,
+  onOpenBrokerHub,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftPrice, setDraftPrice] = useState<string>('');
@@ -248,7 +251,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
       {/* Stock Watchlist & Holdings Cards */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
             <h2 className="font-display text-lg font-semibold text-on-surface">
               Holdings &amp; Cut-Loss Monitor
@@ -258,17 +261,28 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onRefreshPrices}
-            disabled={isRefreshingPrices}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-xs font-medium text-primary transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshingPrices ? 'animate-spin' : ''}`}
-            />
-            <span>{isRefreshingPrices ? 'Updating...' : 'Refresh Prices'}</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenBrokerHub('csv')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-xs font-medium text-on-surface transition-colors whitespace-nowrap shrink-0"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-secondary" />
+              <span>Broker / CSV</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onRefreshPrices}
+              disabled={isRefreshingPrices}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-xs font-medium text-primary transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isRefreshingPrices ? 'animate-spin' : ''}`}
+              />
+              <span>{isRefreshingPrices ? 'Updating...' : 'Refresh Prices'}</span>
+            </button>
+          </div>
         </div>
 
         {holdings.length === 0 ? (

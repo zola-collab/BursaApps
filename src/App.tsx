@@ -17,6 +17,7 @@ import { SimulationView } from './components/SimulationView';
 import { SettingsView } from './components/SettingsView';
 import { TransactionSheet } from './components/TransactionSheet';
 import { NotificationsSheet } from './components/NotificationsSheet';
+import { BrokerHubSheet } from './components/BrokerHubSheet';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof PieChart }[] = [
   { id: 'portfolio', label: 'Portfolio', icon: PieChart },
@@ -34,6 +35,7 @@ export default function App() {
     lastPricesUpdatedAt,
     refreshMarketPrices,
     recordTransaction,
+    importTransactions,
     updateHoldingPrice,
     toggleDcaItem,
     updateSimulation,
@@ -49,6 +51,8 @@ export default function App() {
   const [txInitialCode, setTxInitialCode] = useState<string | undefined>(
     undefined
   );
+  const [brokerHubOpen, setBrokerHubOpen] = useState(false);
+  const [brokerHubTab, setBrokerHubTab] = useState<'csv' | 'portals'>('csv');
   const [notifOpen, setNotifOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -65,6 +69,11 @@ export default function App() {
     setTxInitialCode(prefillCode);
     setTxInitialMode(prefillMode);
     setTxSheetOpen(true);
+  };
+
+  const openBrokerHub = (tab: 'csv' | 'portals' = 'csv') => {
+    setBrokerHubTab(tab);
+    setBrokerHubOpen(true);
   };
 
   const handleRefreshPrices = async () => {
@@ -182,6 +191,7 @@ export default function App() {
             onRefreshPrices={handleRefreshPrices}
             onOpenTransaction={openTransactionSheet}
             onUpdateHoldingPrice={updateHoldingPrice}
+            onOpenBrokerHub={openBrokerHub}
           />
         )}
 
@@ -212,6 +222,7 @@ export default function App() {
             onUpdateSettings={updateSettings}
             onResetAllData={resetAllData}
             onShowToast={setToastMsg}
+            onOpenBrokerHub={openBrokerHub}
           />
         )}
       </main>
@@ -278,6 +289,15 @@ export default function App() {
         alerts={metrics.alerts}
         onClose={() => setNotifOpen(false)}
         onMarkAllRead={markAllNotificationsRead}
+      />
+
+      {/* Malaysian Broker Hub & CSV Importer */}
+      <BrokerHubSheet
+        isOpen={brokerHubOpen}
+        initialTab={brokerHubTab}
+        onClose={() => setBrokerHubOpen(false)}
+        onImportTrades={importTransactions}
+        onShowToast={setToastMsg}
       />
 
       {/* Toast Notification */}
