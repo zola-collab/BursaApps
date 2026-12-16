@@ -1,9 +1,13 @@
-export function formatRM(value: number, decimals = 2): string {
+export function formatRM(value: number, decimals?: number): string {
+  const hasThirdDecimal =
+    Math.abs(value) < 1 &&
+    Math.abs(value * 100 - Math.round(value * 100)) > 0.001;
+  const digits = decimals ?? (hasThirdDecimal ? 3 : 2);
   return (
     'RM ' +
     value.toLocaleString('en-MY', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     })
   );
 }

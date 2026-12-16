@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
-import { DcaItem, DcaMonthKey } from '../types/bursa';
-import { formatRMInteger } from '../utils/formatters';
+import { DcaItem, DcaMonthKey, MarketQuote } from '../types/bursa';
+import { formatRM, formatRMInteger } from '../utils/formatters';
 
 interface DcaScheduleViewProps {
   dcaItems: DcaItem[];
+  marketQuotes: Record<string, MarketQuote>;
   dcaTotalBudget: number;
   dcaInvested: number;
   dcaProgressPct: number;
@@ -20,6 +21,7 @@ const MONTH_TABS: { key: DcaMonthKey; label: string; title: string }[] = [
 
 export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
   dcaItems,
+  marketQuotes,
   dcaTotalBudget,
   dcaInvested,
   dcaProgressPct,
@@ -141,77 +143,99 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
 
       {/* Interactive Checklist Cards */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {monthItems.map((item) => (
-          <div
-            key={item.id}
-            className={`bg-surface-container rounded-xl p-4 border transition-all duration-200 ${
-              item.checked ? 'border-primary/25' : 'border-on-surface/10'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <button
-                  type="button"
-                  aria-label={`Mark ${item.name}`}
-                  aria-pressed={item.checked}
-                  onClick={() => onToggleItem(item.id)}
-                  className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-all active:scale-90 ${
-                    item.checked
-                      ? 'bg-primary-container text-on-primary-fixed'
-                      : 'border border-outline bg-surface-container-lowest text-transparent hover:border-primary/60'
-                  }`}
-                >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                </button>
+        {monthItems.map((item) => {
+          const liveQuote = item.code ? marketQuotes[item.code] : undefined;
+          const estUnits = liveQuote && liveQuote.price > 0
+            ? Math.floor(item.targetAmount / liveQuote.price)
+            : null;
 
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-on-surface truncate">
-                      {item.name}
-                    </h3>
-                    {item.code && (
-                      <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded tabular-nums shrink-0">
-                        {item.code}
+          return (
+            <div
+              key={item.id}
+              className={`bg-surface-container rounded-xl p-4 border transition-all duration-200 ${
+                item.checked ? 'border-primary/25' : 'border-on-surface/10'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    aria-label={`Mark ${item.name}`}
+                    aria-pressed={item.checked}
+                    onClick={() => onToggleItem(item.id)}
+                    className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-all active:scale-90 ${
+                      item.checked
+                        ? 'bg-primary-container text-on-primary-fixed'
+                        : 'border border-outline bg-surface-container-lowest text-transparent hover:border-primary/60'
+                    }`}
+                  >
+                    <Check className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-on-surface truncate">
+                        {item.name}
+                      </h3>
+                      {item.code && (
+                        <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded tabular-nums shrink-0">
+                          {item.code}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-on-surface-variant mt-0.5 tabular-nums">
+                      Target:{' '}
+                      <span className="text-on-surface font-medium">
+                        {formatRMInteger(item.targetAmount)}
                       </span>
-                    )}
+                      {liveQuote && (
+                        <>
+                          {' '}
+                          · Current:{' '}
+                          <span className="text-primary font-medium">
+                            {formatRM(liveQuote.price)}
+                          </span>
+                          {estUnits !== null && (
+                            <span className="text-on-surface-variant/80">
+                              {' '}
+                              (~{estUnits.toLocaleString('en-MY')} units)
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </p>
                   </div>
-                  <p className="text-xs text-on-surface-variant mt-0.5 tabular-nums">
-                    Target:{' '}
-                    <span className="text-on-surface font-medium">
-                      {formatRMInteger(item.targetAmount)}
-                    </span>
-                  </p>
                 </div>
-              </div>
 
-              {item.checked ? (
-                <button
-                  type="button"
-                  onClick={() => onToggleItem(item.id)}
-                  className="shrink-0 text-[11px] font-medium text-primary bg-primary-container/15 px-2.5 py-1.5 rounded-full hover:bg-primary-container/25 transition-colors"
-                >
-                  Bought
-                </button>
-              ) : item.actionStyle === 'button' ? (
-                <button
-                  type="button"
-                  onClick={() => onToggleItem(item.id)}
-                  className="shrink-0 bg-primary-container text-on-primary-fixed text-xs font-medium px-3 py-2 rounded-lg hover:bg-primary transition-all active:scale-95 whitespace-nowrap"
-                >
-                  Mark Bought
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onToggleItem(item.id)}
-                  className="shrink-0 text-[11px] font-medium text-on-surface-variant bg-surface-container-high px-2.5 py-1.5 rounded-full hover:text-on-surface transition-colors"
-                >
-                  Pending
-                </button>
-              )}
+                {item.checked ? (
+                  <button
+                    type="button"
+                    onClick={() => onToggleItem(item.id)}
+                    className="shrink-0 text-[11px] font-medium text-primary bg-primary-container/15 px-2.5 py-1.5 rounded-full hover:bg-primary-container/25 transition-colors"
+                  >
+                    Bought
+                  </button>
+                ) : item.actionStyle === 'button' ? (
+                  <button
+                    type="button"
+                    onClick={() => onToggleItem(item.id)}
+                    className="shrink-0 bg-primary-container text-on-primary-fixed text-xs font-medium px-3 py-2 rounded-lg hover:bg-primary transition-all active:scale-95 whitespace-nowrap"
+                  >
+                    Mark Bought
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onToggleItem(item.id)}
+                    className="shrink-0 text-[11px] font-medium text-on-surface-variant bg-surface-container-high px-2.5 py-1.5 rounded-full hover:text-on-surface transition-colors"
+                  >
+                    Pending
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
     </div>
   );

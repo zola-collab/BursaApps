@@ -8,6 +8,13 @@ export type NavTab = 'portfolio' | 'dca' | 'simulasi' | 'tetapan';
 
 export type DcaMonthKey = 'jan' | 'feb' | 'mac';
 
+export interface MarketQuote {
+  code: string;
+  price: number;
+  prevClose: number | null;
+  changePct: number | null;
+}
+
 export interface StockHolding {
   id: string;
   name: string;

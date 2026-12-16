@@ -29,6 +29,10 @@ export default function App() {
   const {
     state,
     metrics,
+    marketQuotes,
+    isRefreshingPrices,
+    lastPricesUpdatedAt,
+    refreshMarketPrices,
     recordTransaction,
     updateHoldingPrice,
     toggleDcaItem,
@@ -61,6 +65,15 @@ export default function App() {
     setTxInitialCode(prefillCode);
     setTxInitialMode(prefillMode);
     setTxSheetOpen(true);
+  };
+
+  const handleRefreshPrices = async () => {
+    const ok = await refreshMarketPrices();
+    setToastMsg(
+      ok
+        ? 'Live Bursa Malaysia prices updated'
+        : 'Showing latest cached market prices'
+    );
   };
 
   const handleTransactionSubmit = (payload: {
@@ -154,6 +167,9 @@ export default function App() {
           <PortfolioView
             holdings={state.holdings}
             transactions={state.transactions}
+            marketQuotes={marketQuotes}
+            isRefreshingPrices={isRefreshingPrices}
+            lastPricesUpdatedAt={lastPricesUpdatedAt}
             totalCapital={metrics.totalCapital}
             totalCurrentValue={metrics.totalCurrentValue}
             totalProfitRM={metrics.totalProfitRM}
@@ -163,6 +179,7 @@ export default function App() {
             isCircuitBreakerNear={metrics.isCircuitBreakerNear}
             allocations={metrics.allocations}
             settings={state.settings}
+            onRefreshPrices={handleRefreshPrices}
             onOpenTransaction={openTransactionSheet}
             onUpdateHoldingPrice={updateHoldingPrice}
           />
@@ -171,6 +188,7 @@ export default function App() {
         {activeTab === 'dca' && (
           <DcaScheduleView
             dcaItems={state.dcaItems}
+            marketQuotes={marketQuotes}
             dcaTotalBudget={metrics.dcaTotalBudget}
             dcaInvested={metrics.dcaInvested}
             dcaProgressPct={metrics.dcaProgressPct}
@@ -248,6 +266,7 @@ export default function App() {
         initialMode={txInitialMode}
         initialStockCode={txInitialCode}
         holdings={state.holdings}
+        marketQuotes={marketQuotes}
         defaultCutLossPct={state.settings.defaultCutLossPct}
         onClose={() => setTxSheetOpen(false)}
         onSubmit={handleTransactionSubmit}

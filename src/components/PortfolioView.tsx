@@ -6,15 +6,18 @@ import {
   Check,
   Pencil,
   Plus,
+  RefreshCw,
   ShieldCheck,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import {
   AppSettings,
+  MarketQuote,
   StockHolding,
   TransactionRecord,
 } from '../types/bursa';
+import { STOCK_CATALOG } from '../data/initialData';
 import { AllocationSlice } from '../hooks/useBursaStore';
 import {
   formatDateShort,
@@ -27,6 +30,9 @@ import {
 interface PortfolioViewProps {
   holdings: StockHolding[];
   transactions: TransactionRecord[];
+  marketQuotes: Record<string, MarketQuote>;
+  isRefreshingPrices: boolean;
+  lastPricesUpdatedAt: string | null;
   totalCapital: number;
   totalCurrentValue: number;
   totalProfitRM: number;
@@ -36,6 +42,7 @@ interface PortfolioViewProps {
   isCircuitBreakerNear: boolean;
   allocations: AllocationSlice[];
   settings: AppSettings;
+  onRefreshPrices: () => void;
   onOpenTransaction: (prefillCode?: string, prefillMode?: 'beli' | 'jual') => void;
   onUpdateHoldingPrice: (holdingId: string, newPrice: number, newCutLoss?: number) => void;
 }
@@ -43,6 +50,9 @@ interface PortfolioViewProps {
 export const PortfolioView: React.FC<PortfolioViewProps> = ({
   holdings,
   transactions,
+  marketQuotes,
+  isRefreshingPrices,
+  lastPricesUpdatedAt,
   totalCapital,
   totalCurrentValue,
   totalProfitRM,
@@ -52,6 +62,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   isCircuitBreakerNear,
   allocations,
   settings,
+  onRefreshPrices,
   onOpenTransaction,
   onUpdateHoldingPrice,
 }) => {
@@ -75,7 +86,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   const startEdit = (h: StockHolding) => {
     setEditingId(h.id);
-    setDraftPrice(h.currentPrice.toFixed(2));
+    setDraftPrice(h.currentPrice.toFixed(3).replace(/0$/, ''));
     setDraftCutLoss(String(h.cutLossLimitPct));
   };
 
@@ -93,6 +104,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     }
     setEditingId(null);
   };
+
+  const updatedTimeLabel = lastPricesUpdatedAt
+    ? new Date(lastPricesUpdatedAt).toLocaleTimeString('en-MY', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'Synced';
 
   return (
     <div className="space-y-5">
@@ -230,13 +248,27 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
       {/* Stock Watchlist & Holdings Cards */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="font-display text-lg font-semibold text-on-surface">
-            Holdings &amp; Cut-Loss Monitor
-          </h2>
-          <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
-            {holdings.length} Stocks
-          </span>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-lg font-semibold text-on-surface">
+              Holdings &amp; Cut-Loss Monitor
+            </h2>
+            <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
+              {holdings.length} Stocks
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onRefreshPrices}
+            disabled={isRefreshingPrices}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-xs font-medium text-primary transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${isRefreshingPrices ? 'animate-spin' : ''}`}
+            />
+            <span>{isRefreshingPrices ? 'Updating...' : 'Refresh Prices'}</span>
+          </button>
         </div>
 
         {holdings.length === 0 ? (
@@ -290,6 +322,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               }
 
               const isEditing = editingId === h.id;
+              const dayQuote = marketQuotes[h.code];
 
               return (
                 <article
@@ -310,7 +343,19 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         Buy: {formatRM(h.avgBuyPrice)} · Current:{' '}
                         <span className="text-on-surface font-medium">
                           {formatRM(h.currentPrice)}
-                        </span>{' '}
+                        </span>
+                        {dayQuote && dayQuote.changePct !== null && (
+                          <span
+                            className={`ml-1.5 ${
+                              dayQuote.changePct >= 0
+                                ? 'text-primary'
+                                : 'text-tertiary-container'
+                            }`}
+                          >
+                            ({dayQuote.changePct >= 0 ? '+' : ''}
+                            {dayQuote.changePct.toFixed(2)}% today)
+                          </span>
+                        )}{' '}
                         · {h.units.toLocaleString('en-MY')} units
                       </p>
                     </div>
@@ -398,8 +443,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         </label>
                         <input
                           type="number"
-                          step="0.01"
-                          min="0.01"
+                          step="0.005"
+                          min="0.005"
                           value={draftPrice}
                           onChange={(e) => setDraftPrice(e.target.value)}
                           className="w-full bg-surface-container-lowest text-on-surface text-xs tabular-nums rounded-lg border border-outline-variant/60 px-2.5 py-1.5 focus:outline-none focus:border-primary-container"
@@ -471,6 +516,83 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             })}
           </div>
         )}
+      </section>
+
+      {/* Full Bursa Watchlist Prices (All 9 Counters) */}
+      <section className="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base font-semibold text-on-surface">
+              Bursa Malaysia Watchlist Prices
+            </h2>
+            <p className="text-xs text-on-surface-variant">
+              Live &amp; latest market prices for all tracked counters ·{' '}
+              <span className="tabular-nums">{updatedTimeLabel}</span>
+            </p>
+          </div>
+          <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
+            {STOCK_CATALOG.length} Counters
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {STOCK_CATALOG.map((item) => {
+            const quote = marketQuotes[item.code];
+            const currentPrice = quote?.price ?? item.defaultPrice;
+            const changePct = quote?.changePct ?? null;
+
+            return (
+              <div
+                key={item.code}
+                className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/25 flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-on-surface truncate">
+                      {item.name}
+                    </p>
+                    <span className="text-[11px] text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded tabular-nums shrink-0">
+                      {item.code}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-on-surface-variant truncate mt-0.5">
+                    {item.category}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="text-right">
+                    <p className="text-sm font-semibold text-on-surface tabular-nums">
+                      {formatRM(currentPrice)}
+                    </p>
+                    {changePct !== null && (
+                      <p
+                        className={`text-[11px] font-medium tabular-nums ${
+                          changePct > 0
+                            ? 'text-primary'
+                            : changePct < 0
+                            ? 'text-tertiary-container'
+                            : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {changePct > 0 ? '+' : ''}
+                        {changePct.toFixed(2)}%
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Buy ${item.name}`}
+                    onClick={() => onOpenTransaction(item.code, 'beli')}
+                    className="w-8 h-8 rounded-lg bg-primary-container/15 text-primary hover:bg-primary-container hover:text-on-primary-container flex items-center justify-center transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* Recent Transactions Ledger */}

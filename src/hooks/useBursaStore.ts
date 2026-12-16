@@ -4,6 +4,7 @@ import {
   AssetCategory,
   BursaState,
   DcaItem,
+  MarketQuote,
   SimulationParams,
   StockHolding,
   TransactionRecord,
@@ -12,10 +13,11 @@ import {
   CATEGORY_COLORS,
   CATEGORY_ORDER,
   INITIAL_BURSA_STATE,
+  INITIAL_MARKET_QUOTES,
   STOCK_CATALOG,
 } from '../data/initialData';
 
-const STORAGE_KEY = 'bursatrack_state_v1';
+const STORAGE_KEY = 'bursatrack_state_v2';
 
 const CATEGORY_MIGRATION_MAP: Record<string, AssetCategory> = {
   'Teras DC & Utiliti': 'Core DC & Utilities',
@@ -94,6 +96,13 @@ function loadState(): BursaState {
 
 export function useBursaStore() {
   const [state, setState] = useState<BursaState>(loadState);
+  const [marketQuotes, setMarketQuotes] = useState<Record<string, MarketQuote>>(
+    INITIAL_MARKET_QUOTES
+  );
+  const [isRefreshingPrices, setIsRefreshingPrices] = useState(false);
+  const [lastPricesUpdatedAt, setLastPricesUpdatedAt] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     try {
@@ -102,6 +111,56 @@ export function useBursaStore() {
       // Ignore storage quota errors
     }
   }, [state]);
+
+  const refreshMarketPrices = useCallback(async (): Promise<boolean> => {
+    setIsRefreshingPrices(true);
+    try {
+      const allCodes = Array.from(
+        new Set([
+          ...STOCK_CATALOG.map((c) => c.code),
+          ...state.holdings.map((h) => h.code),
+        ])
+      ).filter((c) => /^\d{4}$/.test(c));
+
+      const response = await fetch(
+        `/api/bursa-prices?codes=${encodeURIComponent(allCodes.join(','))}`
+      );
+      if (!response.ok) return false;
+
+      const data = (await response.json()) as {
+        updatedAt?: string;
+        prices?: Record<string, MarketQuote>;
+      };
+
+      if (!data.prices || Object.keys(data.prices).length === 0) {
+        return false;
+      }
+
+      const incomingPrices = data.prices;
+      setMarketQuotes((prev) => ({ ...prev, ...incomingPrices }));
+      setLastPricesUpdatedAt(data.updatedAt || new Date().toISOString());
+
+      setState((prev) => ({
+        ...prev,
+        holdings: prev.holdings.map((h) => {
+          const live = incomingPrices[h.code];
+          return live ? { ...h, currentPrice: live.price } : h;
+        }),
+      }));
+
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsRefreshingPrices(false);
+    }
+  }, [state.holdings]);
+
+  // Fetch live Bursa Malaysia quotes on initial load
+  useEffect(() => {
+    void refreshMarketPrices();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const metrics = useMemo(() => {
     const holdingsCapital = state.holdings.reduce(
@@ -309,7 +368,7 @@ export function useBursaStore() {
                 ...h,
                 units: newTotalUnits,
                 avgBuyPrice: Number(newAvgBuy.toFixed(4)),
-                currentPrice: price,
+                currentPrice: marketQuotes[h.code]?.price ?? price,
               };
             });
           } else {
@@ -320,7 +379,7 @@ export function useBursaStore() {
               category,
               units,
               avgBuyPrice: price,
-              currentPrice: price,
+              currentPrice: marketQuotes[stockCode]?.price ?? price,
               cutLossLimitPct,
             };
             nextHoldings.push(created);
@@ -332,7 +391,11 @@ export function useBursaStore() {
           } else {
             nextHoldings = nextHoldings.map((h) =>
               h.id === existing.id
-                ? { ...h, units: remaining, currentPrice: price }
+                ? {
+                    ...h,
+                    units: remaining,
+                    currentPrice: marketQuotes[h.code]?.price ?? price,
+                  }
                 : h
             );
           }
@@ -349,7 +412,7 @@ export function useBursaStore() {
 
       return { ok: true };
     },
-    [state.holdings, state.settings.defaultCutLossPct]
+    [state.holdings, state.settings.defaultCutLossPct, marketQuotes]
   );
 
   const updateHoldingPrice = useCallback(
@@ -431,6 +494,10 @@ export function useBursaStore() {
   return {
     state,
     metrics,
+    marketQuotes,
+    isRefreshingPrices,
+    lastPricesUpdatedAt,
+    refreshMarketPrices,
     recordTransaction,
     updateHoldingPrice,
     toggleDcaItem,

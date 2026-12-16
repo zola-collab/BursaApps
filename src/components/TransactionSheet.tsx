@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { STOCK_CATALOG } from '../data/initialData';
-import { StockHolding } from '../types/bursa';
+import { MarketQuote, StockHolding } from '../types/bursa';
 import { formatRM } from '../utils/formatters';
 
 interface TransactionSheetProps {
@@ -17,6 +17,7 @@ interface TransactionSheetProps {
   initialMode?: 'beli' | 'jual';
   initialStockCode?: string;
   holdings: StockHolding[];
+  marketQuotes: Record<string, MarketQuote>;
   defaultCutLossPct: number;
   onClose: () => void;
   onSubmit: (payload: {
@@ -34,6 +35,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
   initialMode = 'beli',
   initialStockCode,
   holdings,
+  marketQuotes,
   defaultCutLossPct,
   onClose,
   onSubmit,
@@ -42,7 +44,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
   const [selectedCode, setSelectedCode] = useState<string>(
     initialStockCode || '5398'
   );
-  const [priceStr, setPriceStr] = useState<string>('5.15');
+  const [priceStr, setPriceStr] = useState<string>('4.35');
   const [unitsStr, setUnitsStr] = useState<string>('1000');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
       map.set(item.code, {
         name: item.name,
         code: item.code,
-        price: item.defaultPrice,
+        price: marketQuotes[item.code]?.price ?? item.defaultPrice,
         cutLossPct: item.defaultCutLossPct,
       });
     }
@@ -63,12 +65,12 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
       map.set(h.code, {
         name: h.name,
         code: h.code,
-        price: h.currentPrice,
+        price: marketQuotes[h.code]?.price ?? h.currentPrice,
         cutLossPct: h.cutLossLimitPct,
       });
     }
     return Array.from(map.values());
-  }, [holdings]);
+  }, [holdings, marketQuotes]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -77,7 +79,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
     setSelectedCode(targetCode);
     const match = stockOptions.find((s) => s.code === targetCode);
     if (match) {
-      setPriceStr(match.price.toFixed(2));
+      setPriceStr(String(match.price));
     }
     setUnitsStr(initialMode === 'jual' ? '100' : '1000');
     setErrorMsg(null);
@@ -100,7 +102,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
     setErrorMsg(null);
     const match = stockOptions.find((s) => s.code === newCode);
     if (match) {
-      setPriceStr(match.price.toFixed(2));
+      setPriceStr(String(match.price));
     }
   };
 
@@ -234,7 +236,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               >
                 {stockOptions.map((s) => (
                   <option key={s.code} value={s.code}>
-                    {s.name} ({s.code})
+                    {s.name} ({s.code}) — {formatRM(s.price)}
                   </option>
                 ))}
               </select>
@@ -258,8 +260,8 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
                 <input
                   id="price-input"
                   type="number"
-                  min="0.01"
-                  step="0.01"
+                  min="0.005"
+                  step="0.005"
                   value={priceStr}
                   onChange={(e) => setPriceStr(e.target.value)}
                   className="w-full bg-surface-container-lowest text-on-surface font-display text-lg font-semibold tabular-nums rounded-xl border border-outline-variant/60 pl-10 pr-3 py-3 focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors"
