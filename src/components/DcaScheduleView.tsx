@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
 import { DcaItem, DcaMonthKey, MarketQuote } from '../types/bursa';
+import { STOCK_CATALOG } from '../data/initialData';
 import { formatRM, formatRMInteger } from '../utils/formatters';
 
 interface DcaScheduleViewProps {
@@ -145,6 +146,9 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {monthItems.map((item) => {
           const liveQuote = item.code ? marketQuotes[item.code] : undefined;
+          const catalogMeta = item.code
+            ? STOCK_CATALOG.find((c) => c.code === item.code)
+            : undefined;
           const estUnits = liveQuote && liveQuote.price > 0
             ? Math.floor(item.targetAmount / liveQuote.price)
             : null;
@@ -204,6 +208,18 @@ export const DcaScheduleView: React.FC<DcaScheduleViewProps> = ({
                         </>
                       )}
                     </p>
+                    {catalogMeta && (
+                      <p className="text-[11px] text-on-surface-variant tabular-nums mt-0.5">
+                        Call:{' '}
+                        <span className="text-primary font-semibold">
+                          {catalogMeta.buyCall}
+                        </span>{' '}
+                        · TP:{' '}
+                        <span className="text-on-surface font-medium">
+                          {formatRM(catalogMeta.targetPrice)}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
 

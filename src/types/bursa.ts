@@ -26,12 +26,17 @@ export interface StockHolding {
   cutLossLimitPct: number; // negative e.g. -12
 }
 
+export type AnalystCall = 'Strong Buy' | 'Buy' | 'Outperform' | 'Hold' | 'Sell';
+
 export interface StockCatalogItem {
   name: string;
   code: string;
   defaultPrice: number;
   category: AssetCategory;
   defaultCutLossPct: number;
+  buyCall: AnalystCall;
+  targetPrice: number;
+  catalyst?: string;
 }
 
 export interface TransactionRecord {

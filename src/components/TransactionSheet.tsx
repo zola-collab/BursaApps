@@ -90,6 +90,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
   const selectedStock =
     stockOptions.find((s) => s.code === selectedCode) || stockOptions[0];
   const currentHolding = holdings.find((h) => h.code === selectedCode);
+  const catalogMeta = STOCK_CATALOG.find((c) => c.code === selectedCode);
 
   const price = parseFloat(priceStr) || 0;
   const units = parseInt(unitsStr, 10) || 0;
@@ -242,6 +243,40 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               </select>
               <ChevronDown className="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
             </div>
+
+            {catalogMeta && (
+              <div className="flex items-center justify-between text-[11px] text-on-surface-variant px-1 pt-0.5 tabular-nums">
+                <span>
+                  Analyst Call:{' '}
+                  <span className="text-primary font-semibold">
+                    {catalogMeta.buyCall}
+                  </span>
+                </span>
+                <span>
+                  Target Price:{' '}
+                  <span className="text-on-surface font-medium">
+                    {formatRM(catalogMeta.targetPrice)}
+                  </span>{' '}
+                  {selectedStock && selectedStock.price > 0 && (
+                    <span className="text-primary">
+                      (
+                      {((catalogMeta.targetPrice - selectedStock.price) /
+                        selectedStock.price) *
+                        100 >=
+                      0
+                        ? '+'
+                        : ''}
+                      {(
+                        ((catalogMeta.targetPrice - selectedStock.price) /
+                          selectedStock.price) *
+                        100
+                      ).toFixed(1)}
+                      %)
+                    </span>
+                  )}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Two-Column Numeric Inputs */}

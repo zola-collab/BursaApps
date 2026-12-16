@@ -323,6 +323,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
               const isEditing = editingId === h.id;
               const dayQuote = marketQuotes[h.code];
+              const catalogMeta = STOCK_CATALOG.find((c) => c.code === h.code);
+              const tpUpsidePct =
+                catalogMeta && h.currentPrice > 0
+                  ? ((catalogMeta.targetPrice - h.currentPrice) /
+                      h.currentPrice) *
+                    100
+                  : null;
 
               return (
                 <article
@@ -358,6 +365,25 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         )}{' '}
                         · {h.units.toLocaleString('en-MY')} units
                       </p>
+                      {catalogMeta && (
+                        <p className="text-[11px] text-on-surface-variant tabular-nums mt-1">
+                          Call:{' '}
+                          <span className="text-primary font-semibold">
+                            {catalogMeta.buyCall}
+                          </span>{' '}
+                          · TP:{' '}
+                          <span className="text-on-surface font-medium">
+                            {formatRM(catalogMeta.targetPrice)}
+                          </span>
+                          {tpUpsidePct !== null && (
+                            <span className="text-primary">
+                              {' '}
+                              ({tpUpsidePct >= 0 ? '+' : ''}
+                              {tpUpsidePct.toFixed(1)}% upside)
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </div>
 
                     <div className="text-right shrink-0">
@@ -540,54 +566,76 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             const quote = marketQuotes[item.code];
             const currentPrice = quote?.price ?? item.defaultPrice;
             const changePct = quote?.changePct ?? null;
+            const upsidePct =
+              currentPrice > 0
+                ? ((item.targetPrice - currentPrice) / currentPrice) * 100
+                : 0;
 
             return (
               <div
                 key={item.code}
-                className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/25 flex items-center justify-between gap-2"
+                className="bg-surface-container-low rounded-lg p-3 border border-outline-variant/25 flex flex-col justify-between gap-2.5"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm font-semibold text-on-surface truncate">
-                      {item.name}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-semibold text-on-surface truncate">
+                        {item.name}
+                      </p>
+                      <span className="text-[11px] text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded tabular-nums shrink-0">
+                        {item.code}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant truncate mt-0.5">
+                      {item.category}
                     </p>
-                    <span className="text-[11px] text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded tabular-nums shrink-0">
-                      {item.code}
-                    </span>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant truncate mt-0.5">
-                    {item.category}
-                  </p>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
+                      <p className="text-sm font-semibold text-on-surface tabular-nums">
+                        {formatRM(currentPrice)}
+                      </p>
+                      {changePct !== null && (
+                        <p
+                          className={`text-[11px] font-medium tabular-nums ${
+                            changePct > 0
+                              ? 'text-primary'
+                              : changePct < 0
+                              ? 'text-tertiary-container'
+                              : 'text-on-surface-variant'
+                          }`}
+                        >
+                          {changePct > 0 ? '+' : ''}
+                          {changePct.toFixed(2)}%
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Buy ${item.name}`}
+                      onClick={() => onOpenTransaction(item.code, 'beli')}
+                      className="w-8 h-8 rounded-lg bg-primary-container/15 text-primary hover:bg-primary-container hover:text-on-primary-container flex items-center justify-center transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-on-surface tabular-nums">
-                      {formatRM(currentPrice)}
-                    </p>
-                    {changePct !== null && (
-                      <p
-                        className={`text-[11px] font-medium tabular-nums ${
-                          changePct > 0
-                            ? 'text-primary'
-                            : changePct < 0
-                            ? 'text-tertiary-container'
-                            : 'text-on-surface-variant'
-                        }`}
-                      >
-                        {changePct > 0 ? '+' : ''}
-                        {changePct.toFixed(2)}%
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Buy ${item.name}`}
-                    onClick={() => onOpenTransaction(item.code, 'beli')}
-                    className="w-8 h-8 rounded-lg bg-primary-container/15 text-primary hover:bg-primary-container hover:text-on-primary-container flex items-center justify-center transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
+                <div className="pt-2 border-t border-outline-variant/20 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                  <span className="font-semibold text-primary">
+                    {item.buyCall}
+                  </span>
+                  <span className="text-on-surface-variant">
+                    TP:{' '}
+                    <span className="text-on-surface font-medium">
+                      {formatRM(item.targetPrice)}
+                    </span>{' '}
+                    <span className="text-primary">
+                      ({upsidePct >= 0 ? '+' : ''}
+                      {upsidePct.toFixed(1)}%)
+                    </span>
+                  </span>
                 </div>
               </div>
             );

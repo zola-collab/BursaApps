@@ -38,6 +38,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 4.35,
     category: 'Core DC & Utilities',
     defaultCutLossPct: -12,
+    buyCall: 'Strong Buy',
+    targetPrice: 5.85,
+    catalyst: 'Record RM65B+ order book & DC infrastructure builds',
   },
   {
     name: 'Tenaga Nasional',
@@ -45,6 +48,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 12.18,
     category: 'Core DC & Utilities',
     defaultCutLossPct: -12,
+    buyCall: 'Buy',
+    targetPrice: 15.95,
+    catalyst: 'Regulated grid upgrades & DC electricity demand',
   },
   {
     name: 'MPI',
@@ -52,6 +58,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 33.66,
     category: 'Semiconductors',
     defaultCutLossPct: -10,
+    buyCall: 'Outperform',
+    targetPrice: 43.4,
+    catalyst: 'AI server packaging & automotive chip recovery',
   },
   {
     name: 'Zetrix AI',
@@ -59,6 +68,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 0.04,
     category: 'Digital Satellites',
     defaultCutLossPct: -8,
+    buyCall: 'Strong Buy',
+    targetPrice: 1.43,
+    catalyst: 'Cross-border blockchain trade & MyDigital ID rollout',
   },
   {
     name: 'YTL Power',
@@ -66,6 +78,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 3.52,
     category: 'Core DC & Utilities',
     defaultCutLossPct: -12,
+    buyCall: 'Strong Buy',
+    targetPrice: 6.1,
+    catalyst: 'Johor AI data center campus & Wessex Water recovery',
   },
   {
     name: 'Pentamaster',
@@ -73,6 +88,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 4.35,
     category: 'Semiconductors',
     defaultCutLossPct: -10,
+    buyCall: 'Outperform',
+    targetPrice: 6.09,
+    catalyst: 'Factory automation & med-tech test equipment demand',
   },
   {
     name: 'Maybank',
@@ -80,6 +98,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 9.83,
     category: 'Dividend Buffer & Cash',
     defaultCutLossPct: -12,
+    buyCall: 'Buy',
+    targetPrice: 11.5,
+    catalyst: 'Resilient fee income & attractive dividend yield',
   },
   {
     name: 'Public Bank',
@@ -87,6 +108,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 4.36,
     category: 'Dividend Buffer & Cash',
     defaultCutLossPct: -12,
+    buyCall: 'Buy',
+    targetPrice: 5.45,
+    catalyst: 'Strong retail/SME loan book & top asset quality',
   },
   {
     name: 'CIMB Group',
@@ -94,6 +118,9 @@ export const STOCK_CATALOG: StockCatalogItem[] = [
     defaultPrice: 7.12,
     category: 'Dividend Buffer & Cash',
     defaultCutLossPct: -12,
+    buyCall: 'Buy',
+    targetPrice: 8.4,
+    catalyst: 'Regional NIM resilience & ongoing capital returns',
   },
 ];
 
